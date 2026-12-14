@@ -5,7 +5,7 @@ const CONFIG = Object.freeze({
   sendToParent: true, // JSON-String per window.parent.postMessage senden
   localDownload: false, // Zusätzlich lokale CSV-Datei herunterladen
   parentOrigin: "*", // Optional auf den Ursprung der einbettenden Seite begrenzen
-  testingMode: true, // true = 4 Übungstrials und 2 Trials pro Hauptblock
+  testingMode: false, // true = 4 Übungstrials und 2 Trials pro Hauptblock
   blocks: 5,
   trialsPerBlock: 60,
   percentCongruent: 50, // 0–100; Anzahl je Block wird auf ganze Trials gerundet.
