@@ -15,7 +15,7 @@ function flankerResultRows() {
 function exportFlankerResults() {
   const rows = flankerResultRows();
   StudySession.submit(rows, CONFIG, () => {
-    const columns = ["trial", "block", "subject", "rt", "acc", "congruency", "response"];
+    const columns = ["trial", "block", "rt", "acc", "congruency", "response"]; // Removed "subject" because not needed
     const cell = value => `"${String(value ?? "").replaceAll('"', '""')}"`;
     const csv = "\uFEFF" + [columns.map(cell).join(","), ...rows.map(row => columns.map(key => cell(row[key])).join(","))].join("\r\n");
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
