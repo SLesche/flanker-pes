@@ -2,11 +2,14 @@
 
 // ZENTRALER SETUP-BLOCK: Hier lässt sich die Aufgabe anpassen.
 const CONFIG = Object.freeze({
-  testingMode: false, // true = 4 Übungstrials und 2 Trials pro Hauptblock
+  sendToParent: true, // JSON-String per window.parent.postMessage senden
+  localDownload: false, // Zusätzlich lokale CSV-Datei herunterladen
+  parentOrigin: "*", // Optional auf den Ursprung der einbettenden Seite begrenzen
+  testingMode: true, // true = 4 Übungstrials und 2 Trials pro Hauptblock
   blocks: 5,
   trialsPerBlock: 60,
   percentCongruent: 50, // 0–100; Anzahl je Block wird auf ganze Trials gerundet.
-  practiceTrials: 10, // Anzahl der Übungstrials
+  practiceTrials: 10,
   practiceResponseWindowMs: 1500,
   practiceMinAccuracy: 0.8, // Mindestens 80 % pro Übungsdurchgangsblock
   stimulusFontSizePx: 64, // Schriftgröße der Pfeile in Pixeln

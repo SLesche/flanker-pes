@@ -25,6 +25,7 @@ globalThis.StudySession = (() => {
   const vpMode = enabled && params.get("vpMode") === "true";
   const autoContinue = params.get("autoContinue") === "true";
   let transitionStarted = false;
+  let parentMessageSent = false;
   function returnToWrapper(exit = false) {
     const url = new URL("../start.html", location.href);
     url.searchParams.set("participant_id", params.get("participant_id") || "");
@@ -37,19 +38,27 @@ globalThis.StudySession = (() => {
     enabled,
     vpMode,
     metadata: () => ({ ...identity }),
+    submit(rows, options, download) {
+      if (typeof options.sendToParent !== "boolean" || typeof options.localDownload !== "boolean" || typeof options.parentOrigin !== "string" || !options.parentOrigin) throw new Error("Ungültige Einstellungen zur Ergebnisübertragung.");
+      if (options.sendToParent && !parentMessageSent) {
+        window.parent.postMessage(JSON.stringify(rows), options.parentOrigin);
+        parentMessageSent = true;
+      }
+      if (options.localDownload) download();
+    },
     filename(task) {
       if (!allowed.includes(task)) throw new Error("Unbekannte Aufgabe im Dateinamen.");
       // Sonderzeichen der ID sicher kodieren, statt sie zu löschen/verwechselbar zu machen.
       return `${encodeURIComponent(participantId)}__${encodeURIComponent(sessionId)}__${task}.csv`;
     },
-    finish(container, save) {
-      if (!enabled || transitionStarted) return;
+    finish(container, save, options = { localDownload: true }) {
+      if (transitionStarted) return;
       transitionStarted = true;
       container.innerHTML = '<h1>Geschafft – vielen Dank!</h1><p id="save-status">Deine Ergebnisse werden gespeichert …</p>';
       const status = container.querySelector("#save-status");
       function download() {
-        try { save(); status.textContent = autoContinue ? "Gleich geht es weiter …" : "Die Aufgabe ist abgeschlossen."; return true; }
-        catch (error) { status.textContent = "Der Download konnte nicht gestartet werden. Bitte erneut versuchen."; return false; }
+        try { save(); status.textContent = enabled && autoContinue ? "Gleich geht es weiter …" : "Die Aufgabe ist abgeschlossen. Vielen Dank fürs Mitmachen!"; return true; }
+        catch (error) { status.textContent = "Die Ergebnisausgabe konnte nicht gestartet werden. Bitte erneut versuchen."; return false; }
       }
       function button(label, action) {
         const element = document.createElement("button");
@@ -57,16 +66,16 @@ globalThis.StudySession = (() => {
         element.addEventListener("click", action); container.appendChild(element); return element;
       }
       let downloadStarted = download();
-      if (params.get("showRedownload") === "true" || !downloadStarted) button("Ergebnisse erneut herunterladen", () => {
-        if (download() && autoContinue && !downloadStarted) { downloadStarted = true; schedule(); }
+      if ((options.localDownload && (!enabled || params.get("showRedownload") === "true")) || !downloadStarted) button(options.localDownload ? "Ergebnisse erneut herunterladen" : "Ergebnisse erneut übertragen", () => {
+        if (download() && enabled && autoContinue && !downloadStarted) { downloadStarted = true; schedule(); }
       });
-      if (!autoContinue) button("Weiter", () => returnToWrapper());
-      if (params.get("allowExitBetweenTasks") === "true") button("Sitzung beenden", () => returnToWrapper(true));
+      if (enabled && !autoContinue) button("Weiter", () => returnToWrapper());
+      if (enabled && params.get("allowExitBetweenTasks") === "true") button("Sitzung beenden", () => returnToWrapper(true));
       function schedule() {
         const delay = Number(params.get("transitionDelayMs"));
         setTimeout(() => returnToWrapper(), Number.isFinite(delay) && delay >= 0 ? delay : 1500);
       }
-      if (autoContinue && downloadStarted) schedule();
+      if (enabled && autoContinue && downloadStarted) schedule();
     },
     addContinue(container) {
       if (!enabled || container.querySelector(".study-continue")) return;

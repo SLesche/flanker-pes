@@ -1,5 +1,30 @@
 "use strict";
 
+function flankerResultRows() {
+  return jsPsych.data.get().filter({ event: "response", phase: "main" }).values().map(row => ({
+    trial: row.trial_in_block,
+    block: row.block,
+    subject: StudySession.metadata().vp_id,
+    rt: row.rt,
+    acc: row.accuracy,
+    congruency: row.congruent ? "congruent" : "incongruent",
+    response: row.response
+  }));
+}
+
+function exportFlankerResults() {
+  const rows = flankerResultRows();
+  StudySession.submit(rows, CONFIG, () => {
+    const columns = ["trial", "block", "subject", "rt", "acc", "congruency", "response"];
+    const cell = value => `"${String(value ?? "").replaceAll('"', '""')}"`;
+    const csv = "\uFEFF" + [columns.map(cell).join(","), ...rows.map(row => columns.map(key => cell(row[key])).join(","))].join("\r\n");
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url; link.download = dataFilename; link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+}
+
 if (!globalThis.StudySession?.vpMode) timeline.push({
   type: jsPsychHtmlKeyboardResponse,
   stimulus: () => {
@@ -11,7 +36,7 @@ if (!globalThis.StudySession?.vpMode) timeline.push({
       <p>Du hast alle ${CONFIG.blocks} Blöcke abgeschlossen. ${percent} % deiner Antworten waren richtig.</p>
       ${correct.count() ? `<p>Bei richtigen Antworten hast du im Durchschnitt ${Math.round(meanRt)} Millisekunden gebraucht.</p>` : ""}
       <p>Bei dieser Aufgabe geht es darum, ablenkende Informationen auszublenden. Wenn die äußeren Pfeile in die andere Richtung zeigen, kann die Entscheidung schwerer fallen. Einzelne Fehler sind ganz normal.</p>
-      <p>Drücke die Leertaste, um deine Ergebnisse als CSV-Datei herunterzuladen.</p></main>`;
+      <p>Drücke die Leertaste, um die Aufgabe abzuschließen.</p></main>`;
   },
   choices: [" "],
   trial_duration: CONFIG.debriefingScreenMs,
@@ -19,18 +44,11 @@ if (!globalThis.StudySession?.vpMode) timeline.push({
 });
 timeline.push({
   type: jsPsychHtmlKeyboardResponse,
-  stimulus: '<main class="instruction"><h1>Vielen Dank fürs Mitmachen!</h1><p>Der Download wurde angefordert. Falls keine Datei gespeichert wurde, klicke auf „Ergebnisse erneut herunterladen“.</p><button id="download-results" type="button">Ergebnisse erneut herunterladen</button><p>Danach kannst du dieses Fenster schließen.</p></main>',
+  stimulus: '<main class="instruction"><h1>Vielen Dank fürs Mitmachen!</h1></main>',
   choices: "NO_KEYS",
   data: { event: "finished" },
   on_load: () => {
-    const save = () => jsPsych.data.get().localSave("csv", dataFilename);
-    if (globalThis.StudySession?.enabled) {
-      globalThis.StudySession.finish(document.querySelector(".instruction"), save);
-      return;
-    }
-    document.getElementById("download-results").addEventListener("click", save);
-    save();
-    globalThis.StudySession?.addContinue(document.querySelector(".instruction"));
+    StudySession.finish(document.querySelector(".instruction"), exportFlankerResults, CONFIG);
   }
 });
 jsPsych.run(timeline);
