@@ -1,12 +1,8 @@
 # Pfeil-Flanker-Aufgabe
 
-## Gemeinsamer Start beider Aufgaben
+## Start der Aufgaben
 
-`../start.html` öffnet den Wrapper des Gesamtpakets. ID-Eingabe und Aufgabenreihenfolge werden dort konfiguriert. `shared/session.js` stellt dieselben `vp_id` und `session_id` für beide Aufgaben bereit (`participant_id` und `battery_session_id` sind identische Aliase). Nur `task_run_id` ist aufgabenspezifisch. Dateiname: `<VP-ID>__<Sitzungs-ID>__flanker.csv`. Für einen Einzelstart reicht dieser komplette Flanker-Ordner; der Wrapper wird dafür nicht benötigt, IDs werden dann lokal erzeugt.
-
-Nach dem Ergebnisdownload erscheint ein Button zur Aufgabenübersicht. Dort startet die nächste Aufgabe. Downloads bleiben getrennte CSV-Dateien; die gemeinsame Kennung verbindet sie. Die Aufgaben bleiben auch direkt über ihre `index.html` aufrufbar. Der Wrapper läuft lokal ohne Server; die Weitergabe erfolgt über URL-Parameter. Beim Browser-Zurück oder Neuladen wird eine laufende Aufgabe nicht wiederhergestellt.
-
-Beide Aufgaben und der Wrapper verwenden `shared/theme.css` für Hintergrund, Text, Schriftart, Buttonfarben und Fokusmarkierungen. Aufgabenspezifische Stimulusgrößen werden weiterhin im jeweiligen Setup gesteuert.
+Für einen Einzelstart reicht dieser komplette Flanker-Ordner; der Wrapper wird dafür nicht benötigt, IDs werden dann lokal erzeugt.
 
 `index.html` im Browser auf einem Computer mit Tastatur öffnen. Alle benötigten jsPsych-Dateien liegen lokal bei; es ist keine Internetverbindung erforderlich.
 
